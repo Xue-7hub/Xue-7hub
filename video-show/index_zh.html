@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smartphone Battery Life Model - Interactive Demo</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>智能手机电池续航模型 - 交互式演示</h1>
+            <div class="mode-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="gameTheoryToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="mode-label">
+                    <span id="modeText">静态模式</span>
+                    <span class="mode-description">(固定参数)</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Controls -->
+            <aside class="left-panel">
+                <div class="panel-section">
+                    <h3>场景选择</h3>
+                    <select id="scenarioSelect" class="control-select">
+                        <option value="idle">待机 (Idle)</option>
+                        <option value="instagram">社交媒体 (Instagram)</option>
+                        <option value="video" selected>视频播放 (Video)</option>
+                        <option value="gaming">游戏 (Gaming)</option>
+                        <option value="navigation">导航 (Navigation)</option>
+                        <option value="video_call">视频通话 (Video Call)</option>
+                        <option value="custom">自定义 (Custom)</option>
+                    </select>
+                </div>
+
+                <div class="panel-section">
+                    <h3>用户类型</h3>
+                    <select id="userTypeSelect" class="control-select">
+                        <option value="heavy">重度用户 (Heavy)</option>
+                        <option value="normal" selected>普通用户 (Normal)</option>
+                        <option value="light">轻度用户 (Light)</option>
+                    </select>
+                    <div class="user-type-info">
+                        <div class="info-row">
+                            <span>性能权重:</span>
+                            <span id="userPerfWeight">0.50</span>
+                        </div>
+                        <div class="info-row">
+                            <span>焦虑权重:</span>
+                            <span id="userAnxietyWeight">0.50</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>基础参数</h3>
+                    
+                    <div class="control-group">
+                        <label for="brightnessSlider">
+                            屏幕亮度: <span id="brightnessValue">60</span>%
+                        </label>
+                        <input type="range" id="brightnessSlider" min="0" max="100" value="60" class="slider-control">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="cpuLoadSlider">
+                            CPU负载: <span id="cpuLoadValue">50</span>%
+                        </label>
+                        <input type="range" id="cpuLoadSlider" min="0" max="100" value="50" class="slider-control">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="refreshRateSlider">
+                            刷新率: <span id="refreshRateValue">60</span> Hz
+                        </label>
+                        <input type="range" id="refreshRateSlider" min="60" max="120" value="60" step="30" class="slider-control">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="nAppsSlider">
+                            后台应用数: <span id="nAppsValue">3</span>
+                        </label>
+                        <input type="range" id="nAppsSlider" min="1" max="10" value="3" class="slider-control">
+                    </div>
+                </div>
+
+                <div class="panel-section collapsible">
+                    <h3 class="collapsible-header">
+                        高级参数
+                        <span class="collapse-icon">▼</span>
+                    </h3>
+                    <div class="collapsible-content">
+                        <div class="control-group">
+                            <label for="networkModeSelect">网络模式</label>
+                            <select id="networkModeSelect" class="control-select">
+                                <option value="WiFi" selected>WiFi</option>
+                                <option value="4G">4G</option>
+                                <option value="5G">5G</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="gpsToggle">
+                                <input type="checkbox" id="gpsToggle">
+                                启用GPS
+                            </label>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="signalStrengthSlider">
+                                信号强度: <span id="signalStrengthValue">100</span>%
+                            </label>
+                            <input type="range" id="signalStrengthSlider" min="0" max="100" value="100" class="slider-control">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>环境参数</h3>
+                    <div class="control-group">
+                        <label for="tempSlider">
+                            温度: <span id="tempValue">25</span>°C
+                        </label>
+                        <input type="range" id="tempSlider" min="15" max="35" value="25" class="slider-control">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>自定义场景</h3>
+                    <div class="control-group">
+                        <label for="customScenarioName">场景名称</label>
+                        <input type="text" id="customScenarioName" placeholder="我的场景" class="text-input">
+                    </div>
+                    <button id="saveCustomScenario" class="btn btn-primary">保存场景</button>
+                </div>
+            </aside>
+
+            <!-- Center Panel: Visualizations -->
+            <main class="center-panel">
+                <!-- SOC Chart -->
+                <div class="chart-container">
+                    <h3>电池电量 (SOC)</h3>
+                    <canvas id="socChart"></canvas>
+                    <div class="chart-info">
+                        <div class="info-item">
+                            <span class="label">当前电量:</span>
+                            <span id="currentSOC" class="value">100%</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">已用时间:</span>
+                            <span id="elapsedTime" class="value">0.0h</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">预计续航:</span>
+                            <span id="estimatedLife" class="value">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Power Breakdown Chart -->
+                <div class="chart-container">
+                    <h3>
+                        功耗分解
+                        <button id="togglePowerDetail" class="btn-icon">📊</button>
+                    </h3>
+                    <canvas id="powerChart"></canvas>
+                    <div class="chart-info">
+                        <div class="info-item">
+                            <span class="label">总功耗:</span>
+                            <span id="totalPower" class="value">0 mW</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Utility Function Chart -->
+                <div class="chart-container">
+                    <h3>用户效用函数</h3>
+                    <canvas id="utilityChart"></canvas>
+                    <div class="chart-info">
+                        <div class="info-item">
+                            <span class="label">满意度:</span>
+                            <span id="satisfaction" class="value">0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">焦虑成本:</span>
+                            <span id="anxiety" class="value">0.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">总效用:</span>
+                            <span id="utility" class="value">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: Game Theory -->
+            <aside class="right-panel">
+                <div class="panel-section">
+                    <h3>博弈论动态</h3>
+                    <div id="gameTheoryStatus" class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span id="gameTheoryStatusText">未启用</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>OS策略</h3>
+                    <div class="strategy-display">
+                        <div class="strategy-item">
+                            <span class="label">亮度限制:</span>
+                            <span id="osBrightLimit" class="value">100%</span>
+                        </div>
+                        <div class="strategy-item">
+                            <span class="label">CPU限制:</span>
+                            <span id="osFreqLimit" class="value">100%</span>
+                        </div>
+                        <div class="strategy-item">
+                            <span class="label">刷新率限制:</span>
+                            <span id="osRefreshLimit" class="value">120 Hz</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>用户响应</h3>
+                    <div class="strategy-display">
+                        <div class="strategy-item">
+                            <span class="label">实际亮度:</span>
+                            <span id="userBrightness" class="value">60%</span>
+                        </div>
+                        <div class="strategy-item">
+                            <span class="label">实际CPU:</span>
+                            <span id="userCPU" class="value">50%</span>
+                        </div>
+                        <div class="strategy-item">
+                            <span class="label">实际刷新率:</span>
+                            <span id="userRefreshRate" class="value">60 Hz</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>Nash均衡</h3>
+                    <div class="nash-display">
+                        <div class="info-row">
+                            <span>应用数:</span>
+                            <span id="nashApps">3</span>
+                        </div>
+                        <div class="info-row">
+                            <span>总资源:</span>
+                            <span id="nashTotalResources">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>对比分析</h3>
+                    <div class="comparison-display">
+                        <div class="comparison-item">
+                            <span class="label">静态模式:</span>
+                            <span id="staticLifetime" class="value">--</span>
+                        </div>
+                        <div class="comparison-item">
+                            <span class="label">动态模式:</span>
+                            <span id="dynamicLifetime" class="value">--</span>
+                        </div>
+                        <div class="comparison-item highlight">
+                            <span class="label">差异:</span>
+                            <span id="lifetimeDiff" class="value">--</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Animation Controls -->
+        <footer class="controls-footer">
+            <div class="animation-controls">
+                <button id="playBtn" class="btn btn-play">▶ 播放</button>
+                <button id="pauseBtn" class="btn btn-pause" disabled>⏸ 暂停</button>
+                <button id="resetBtn" class="btn btn-reset">🔄 重置</button>
+                
+                <div class="speed-control">
+                    <label for="speedSelect">速度:</label>
+                    <select id="speedSelect" class="control-select">
+                        <option value="1">1x</option>
+                        <option value="5">5x</option>
+                        <option value="10" selected>10x</option>
+                        <option value="50">50x</option>
+                        <option value="100">100x</option>
+                    </select>
+                </div>
+
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="js/battery-model.js"></script>
+    <script src="js/power-model.js"></script>
+    <script src="js/game-theory.js"></script>
+    <script src="js/simulator.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/ui-controller.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

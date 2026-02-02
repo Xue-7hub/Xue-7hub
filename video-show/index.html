@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smartphone Battery Life Model - Interactive Demo</title>
+    <meta name="description" content="Interactive demonstration of smartphone battery life modeling with game theory dynamics">
+    <meta name="keywords" content="battery life, smartphone, game theory, MCM 2026">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Smartphone Battery Life Model - Interactive Demo</h1>
+            <div class="language-toggle">
+                <button id="langEN" class="lang-btn active">EN</button>
+                <button id="langZH" class="lang-btn">中文</button>
+            </div>
+            <div class="mode-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="gameTheoryToggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="mode-label">
+                    <span id="modeText">Static Mode</span>
+                    <span class="mode-description">(Fixed Parameters)</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Controls -->
+            <aside class="left-panel">
+                <div class="panel-section">
+                    <h3>Scenario Selection</h3>
+                    <select id="scenarioSelect" class="control-select">
+                        <option value="idle">Idle</option>
+                        <option value="instagram">Social Media (Instagram)</option>
+                        <option value="video" selected>Video Playback</option>
+                        <option value="gaming">Gaming</option>
+                        <option value="navigation">Navigation</option>
+                        <option value="video_call">Video Call</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <div class="panel-section">
+                    <h3>User Type</h3>
+                    <select id="userTypeSelect" class="control-select">
+                        <option value="heavy">Heavy User</option>
+                        <option value="normal" selected>Normal User</option>
+                        <option value="light">Light User</option>
+                    </select>
+                    <div class="user-type-info">
+                        <div class="info-row">
+                            <span>Performance Weight:</span>
+                            <span id="userPerfWeight">0.50</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Anxiety Weight:</span>
+                            <span id="userAnxietyWeight">0.50</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>Basic Parameters</h3>
+                    
+                    <div class="control-group">
+                        <label for="brightnessSlider">
+                            Screen Brightness: <span id="brightnessValue">60</span>%
+                        </label>
+                        <input type="range" id="brightnessSlider" min="0" max="100" value="60" class="slider-control">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="cpuLoadSlider">
+                            CPU Load: <span id="cpuLoadValue">50</span>%
+                        </label>
+                        <input type="range" id="cpuLoadSlider" min="0" max="100" value="50" class="slider-control">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="refreshRateSlider">
+                            Refresh Rate: <span id="refreshRateValue">60</span> Hz
+                        </label>
+                        <input type="range" id="refreshRateSlider" min="60" max="120" value="60" step="30" class="slider-control">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="nAppsSlider">
+                            Background Apps: <span id="nAppsValue">3</span>
+                        </label>
+                        <input type="range" id="nAppsSlider" min="1" max="10" value="3" class="slider-control">
+                    </div>
+                </div>
+
+                <div class="panel-section collapsible">
+                    <h3 class="collapsible-header">
+                        Advanced Parameters
+                        <span class="collapse-icon">▼</span>
+                    </h3>
+                    <div class="collapsible-content">
+                        <div class="control-group">
+                            <label for="networkModeSelect">Network Mode</label>
+                            <select id="networkModeSelect" class="control-select">
+                                <option value="WiFi" selected>WiFi</option>
+                                <option value="4G">4G</option>
+                                <option value="5G">5G</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="gpsToggle">
+                                <input type="checkbox" id="gpsToggle">
+                                Enable GPS
+                            </label>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="signalStrengthSlider">
+                                Signal Strength: <span id="signalStrengthValue">100</span>%
+                            </label>
+                            <input type="range" id="signalStrengthSlider" min="0" max="100" value="100" class="slider-control">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>Environment Parameters</h3>
+                    <div class="control-group">
+                        <label for="tempSlider">
+                            Temperature: <span id="tempValue">25</span>°C
+                        </label>
+                        <input type="range" id="tempSlider" min="15" max="35" value="25" class="slider-control">
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>Custom Scenario</h3>
+                    <div class="control-group">
+                        <label for="customScenarioName">Scenario Name</label>
+                        <input type="text" id="customScenarioName" placeholder="My Scenario" class="text-input">
+                    </div>
+                    <button id="saveCustomScenario" class="btn btn-primary">Save Scenario</button>
+                </div>
+            </aside>
+
+            <!-- Center Panel: Visualizations -->
+            <main class="center-panel">
+                <!-- SOC Chart -->
+                <div class="chart-container">
+                    <h3>Battery State of Charge (SOC)</h3>
+                    <canvas id="socChart"></canvas>
+                    <div class="chart-info">
+                        <div class="info-item">
+                            <span class="label">Current SOC:</span>
+                            <span id="currentSOC" class="value">100%</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Elapsed Time:</span>
+                            <span id="elapsedTime" class="value">0.0h</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Estimated Life:</span>
+                            <span id="estimatedLife" class="value">--</span>
+                        </div>
+                   
